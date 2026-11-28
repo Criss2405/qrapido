@@ -1,0 +1,45 @@
+{
+  "name": "qrapido",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generador de códigos QR gratis, sin registro y 100% en el navegador.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "capture": "node scripts/capture.mjs",
+    "audit:seo": "node scripts/seo-audit.mjs",
+    "audit:budget": "node scripts/js-budget.mjs",
+    "check:workflows": "node scripts/check-workflows.mjs",
+    "check:readme": "node scripts/check-readme.mjs",
+    "check:repo": "node scripts/check-repo.mjs",
+    "ci": "npm run lint && npm run check && npm run test && npm run build && npm run audit:seo && npm run audit:budget && npm run e2e"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "astro": "7.4.13",
+    "qr-code-styling": "1.9.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "2.6.9",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

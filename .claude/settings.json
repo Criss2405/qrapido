@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"const p = process.getBuiltinModule('node:path'); const f = process.getBuiltinModule('node:fs'); if (p.basename(process.cwd()) === 'qrapido' && f.existsSync('blueprints/qrapido/blueprint.md')) process.exit(0); console.error('Bootstrap detenido: ejecútalo desde C:/Users/Christian/Desktop/paginas/qrapido/, la carpeta que contiene blueprints/qrapido/blueprint.md.'); process.exit(1)\")",
+      "Bash(node -e \"process.getBuiltinModule('node:fs').cpSync('blueprints/qrapido/workspace', '.', { recursive: true, force: false, errorOnExist: false })\")",
+      "Bash(npm install --no-audit --no-fund)",
+      "Bash(npm ci)",
+      "Bash(npm audit --omit=dev)",
+      "Bash(npx playwright install chromium)",
+      "Bash(npm run format)",
+      "Bash(npm run lint)",
+      "Bash(npm run check)",
+      "Bash(npm run build)",
+      "Bash(npm run preview:*)",
+      "Bash(npm test)",
+      "Bash(npm test:*)",
+      "Bash(npm run e2e)",
+      "Bash(npm run e2e:*)",
+      "Bash(npm run capture:*)",
+      "Bash(npm run audit:seo)",
+      "Bash(npm run audit:budget)",
+      "Bash(npm run check:workflows)",
+      "Bash(npm run check:readme)",
+      "Bash(npm run check:repo)",
+      "Bash(npm run ci)",
+      "Bash(git rev-parse:*)",
+      "Bash(git init -b main)",
+      "Bash(git add -A)",
+      "Bash(git commit -m:*)",
+      "Bash(git tag:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git rev-list:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*.local)",
+      "Bash(git push:*)",
+      "Bash(git clean:*)",
+      "Bash(npm publish:*)"
+    ]
+  }
+}

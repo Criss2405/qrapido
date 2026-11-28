@@ -1,0 +1,17 @@
+# Dependencias y salidas de build
+node_modules/
+dist/
+.astro/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Entorno: nunca se commitea un .env con valores reales
+.env
+.env.*
+!.env.example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

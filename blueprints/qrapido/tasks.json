@@ -1,0 +1,508 @@
+[
+  {
+    "id": "E1-T1",
+    "title": "Serve the token skeleton under /qrapido/",
+    "epic": "01-cimientos",
+    "dependencies": [],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `npm run lint` runs from the project root THE SYSTEM SHALL exit 0 over every file copied from `workspace/` while skipping `blueprints/`",
+      "WHEN `npm run check` runs THE SYSTEM SHALL exit 0 with 0 errors",
+      "WHEN `npm run check:workflows` runs THE SYSTEM SHALL exit 0, confirming both workflows use only the pinned actions and call only scripts defined in `package.json`",
+      "WHEN `e2e/smoke.spec.ts` opens `http://localhost:4321/qrapido/` THE SYSTEM SHALL receive status 200, `lang=\"es-MX\"`, one `h1` reading `Generador de códigos QR gratis` and no response with status 400 or higher",
+      "WHEN the smoke spec reads computed styles THE SYSTEM SHALL find the body background `rgb(223, 222, 219)` and an `h1` font family containing `Geist Variable`",
+      "WHEN the smoke spec requests `favicon.svg` relative to the base URL THE SYSTEM SHALL receive status 200"
+    ],
+    "verify": [
+      "npm run lint",
+      "npm run check",
+      "npm run build",
+      "npm run check:workflows",
+      "npm run e2e -- e2e/smoke.spec.ts"
+    ],
+    "checkpoint": "step-01-esqueleto",
+    "files": [
+      "src/styles/tokens.css",
+      "src/styles/global.css",
+      "src/pages/index.astro",
+      "public/favicon.svg",
+      "e2e/smoke.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T2",
+    "title": "Add base-path helper and single site data source",
+    "epic": "01-cimientos",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `src/lib/paths.test.ts` runs THE SYSTEM SHALL assert `joinBase('/qrapido', '/qr-wifi/')` is `/qrapido/qr-wifi/`, `joinBase('/qrapido/', '')` is `/qrapido/` and `joinBase('/qrapido', '#generador')` is `/qrapido/#generador`",
+      "WHEN `src/data/site.test.ts` runs THE SYSTEM SHALL assert `QR_TYPES` holds exactly one record per id of `QR_TYPE_IDS`, in the same order, with unique slugs matching `^qr-[a-z]+$`",
+      "WHEN the same test reads `NAV` THE SYSTEM SHALL find a `Tipos` item whose children list every `QR_TYPES` record in order with an `href` ending in `<slug>/`, followed by `Preguntas` and an external `GitHub` item",
+      "WHEN `npm run check` and `npm run check:workflows` run THE SYSTEM SHALL exit 0, the latter confirming `src/data/site.ts` reads `PUBLIC_REPO_URL` and `PUBLIC_AUTHOR_NAME`"
+    ],
+    "verify": [
+      "npm test -- src/lib/paths.test.ts src/data/site.test.ts",
+      "npm run check",
+      "npm run check:workflows",
+      "npm run lint"
+    ],
+    "checkpoint": "step-02-rutas-datos",
+    "files": [
+      "src/lib/paths.ts",
+      "src/lib/paths.test.ts",
+      "src/data/qr-types.ts",
+      "src/data/site.ts",
+      "src/data/site.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T3",
+    "title": "Build base layout with SEO head, CSP, header, footer",
+    "epic": "01-cimientos",
+    "dependencies": ["E1-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `e2e/layout.spec.ts` loads the home page THE SYSTEM SHALL find exactly one `<title>`, a non-empty meta description and `<link rel=\"canonical\" href=\"http://localhost:4321/qrapido/\">`",
+      "WHEN Tab is pressed once on the home page THE SYSTEM SHALL focus a link reading `Saltar al contenido` whose `href` ends in `#contenido`",
+      "WHEN the `Tipos` button is activated at 1280×800 THE SYSTEM SHALL set `aria-expanded=\"true\"` and show one link per `QR_TYPES` record ending in `<slug>/`, and WHEN Escape is pressed THE SYSTEM SHALL set `aria-expanded=\"false\"` and return focus to that button",
+      "WHEN the viewport is 390×844 and the `Menú` button is activated THE SYSTEM SHALL set `aria-expanded=\"true\"` and show a panel containing the `QR de WiFi` link, and Escape SHALL close it",
+      "WHEN the production build is served THE SYSTEM SHALL include a `Content-Security-Policy` meta tag whose policy contains `connect-src 'self'` and `object-src 'none'`, and the footer SHALL contain a link whose `href` starts with `https://github.com/`"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm run e2e -- e2e/smoke.spec.ts e2e/layout.spec.ts"
+    ],
+    "checkpoint": "step-03-layout",
+    "files": [
+      "src/layouts/BaseLayout.astro",
+      "src/components/layout/SiteHeader.astro",
+      "src/components/layout/SiteFooter.astro",
+      "src/pages/index.astro",
+      "e2e/layout.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T4",
+    "title": "Add URL, texto and email payload encoders",
+    "epic": "01-cimientos",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `encodeUrl` receives `  ejemplo.com ` THE SYSTEM SHALL return `{ ok: true, value: 'https://ejemplo.com/' }`",
+      "WHEN `encodeUrl` receives `ftp://a.mx` or `javascript:alert(1)` THE SYSTEM SHALL return `ok: false` with `errors.url` equal to `Solo se permiten enlaces http o https.`",
+      "WHEN `encodeUrl` receives `https://hola` THE SYSTEM SHALL return `ok: false` with `errors.url` equal to `Esa dirección no parece válida.`",
+      "WHEN `encodeTexto` receives 1001 characters THE SYSTEM SHALL return `ok: true` with a `warnings.texto` message, and WHEN it receives 2001 characters THE SYSTEM SHALL return `ok: false` with `errors.texto` equal to `El texto supera 2000 caracteres.`",
+      "WHEN `encodeEmail` receives to `hola@qrapido.mx`, subject `Cotización` and body `Hola, ¿qué tal?` THE SYSTEM SHALL return exactly `mailto:hola@qrapido.mx?subject=Cotizaci%C3%B3n&body=Hola%2C%20%C2%BFqu%C3%A9%20tal%3F`",
+      "WHEN `encodeEmail` receives to `hola` THE SYSTEM SHALL return `ok: false` with an `errors.to` message, and WHEN subject and body are empty it SHALL return exactly `mailto:hola@qrapido.mx`"
+    ],
+    "verify": [
+      "npm test -- src/lib/payloads/basic.test.ts",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-04-codificadores-basicos",
+    "files": [
+      "src/lib/payloads/result.ts",
+      "src/lib/payloads/url.ts",
+      "src/lib/payloads/texto.ts",
+      "src/lib/payloads/email.ts",
+      "src/lib/payloads/basic.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T5",
+    "title": "Add WhatsApp, WiFi and vCard encoders with escaping",
+    "epic": "01-cimientos",
+    "dependencies": ["E1-T4"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `encodeWhatsapp` receives phone `(55) 1234-5678`, country code `52` and message `Hola, quiero información` THE SYSTEM SHALL return exactly `https://wa.me/525512345678?text=Hola%2C%20quiero%20informaci%C3%B3n`",
+      "WHEN `encodeWhatsapp` receives phone `+34 612 345 678` and an empty message THE SYSTEM SHALL return exactly `https://wa.me/34612345678`, and WHEN it receives phone `123` it SHALL return `ok: false` with an `errors.phone` message",
+      "WHEN `encodeWifi` receives security `WPA`, SSID `Casa;Pérez`, password `a:b,c\"d\\e` and hidden `false` THE SYSTEM SHALL return exactly `WIFI:T:WPA;S:Casa\\;Pérez;P:a\\:b\\,c\\\"d\\\\e;H:false;;`",
+      "WHEN `encodeWifi` receives security `nopass`, SSID `Invitados` and hidden `true` THE SYSTEM SHALL return exactly `WIFI:T:nopass;S:Invitados;H:true;;`, and WHEN the SSID is empty or longer than 32 characters it SHALL return `ok: false` with an `errors.ssid` message",
+      "WHEN `encodeVcard` receives nombre `José`, apellido `Pérez, Jr.` and organizacion `Taller; Hnos.` THE SYSTEM SHALL return lines joined by CRLF that start with `BEGIN:VCARD` and `VERSION:3.0`, include `N:Pérez\\, Jr.;José;;;` and `ORG:Taller\\; Hnos.`, end with `END:VCARD` and contain no line for an empty field",
+      "WHEN `encodeVcard` receives an organizacion containing a newline THE SYSTEM SHALL emit it as the two characters `\\n`, and WHEN nombre is empty it SHALL return `ok: false` with an `errors.nombre` message"
+    ],
+    "verify": [
+      "npm test -- src/lib/payloads/structured.test.ts",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-05-codificadores-estructurados",
+    "files": [
+      "src/lib/payloads/whatsapp.ts",
+      "src/lib/payloads/wifi.ts",
+      "src/lib/payloads/vcard.ts",
+      "src/lib/payloads/structured.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E1-T6",
+    "title": "Add location encoder, Maps link parser and dispatcher",
+    "epic": "01-cimientos",
+    "dependencies": ["E1-T2", "E1-T5"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `encodeUbicacion` receives lat `19.432608`, lng `-99.133209` and format `maps` THE SYSTEM SHALL return exactly `https://www.google.com/maps/search/?api=1&query=19.432608,-99.133209`, and with format `geo` exactly `geo:19.432608,-99.133209`",
+      "WHEN `encodeUbicacion` receives lat `91` or lat `19.1234567` THE SYSTEM SHALL return `ok: false` with an `errors.lat` message",
+      "WHEN `parseMapsLink` receives a link containing `!3d19.4326018!4d-99.1331782` THE SYSTEM SHALL return lat `19.432602` and lng `-99.133178`, and links using `@lat,lng`, `q=`, `query=` (including `%2C`) and `ll=` SHALL each yield their coordinates",
+      "WHEN `parseMapsLink` receives `https://maps.app.goo.gl/AbCdEf123` THE SYSTEM SHALL return `ok: false` with an `error` that starts with `Los enlaces cortos`",
+      "WHEN `src/lib/payloads/encode.test.ts` iterates `QR_TYPE_IDS` THE SYSTEM SHALL get `ok: true` from `encodePayload` for a valid sample of every type and `ok: false` for an empty URL",
+      "WHEN `EMPTY_INPUTS` is read THE SYSTEM SHALL provide country code `52` for WhatsApp, security `WPA` for WiFi and format `maps` for ubicación"
+    ],
+    "verify": [
+      "npm test -- src/lib/payloads/location.test.ts src/lib/payloads/encode.test.ts",
+      "npm test",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-06-ubicacion",
+    "files": [
+      "src/lib/payloads/ubicacion.ts",
+      "src/lib/payloads/maps-link.ts",
+      "src/lib/payloads/location.test.ts",
+      "src/lib/payloads/encode.ts",
+      "src/lib/payloads/encode.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T1",
+    "title": "Add style options, scannability checks, token contrast",
+    "epic": "02-generador",
+    "dependencies": ["E1-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `resolveEcc` receives `eccOverride: 'auto'` THE SYSTEM SHALL return `M` without a logo and `H` with a logo, and SHALL return any explicit override unchanged",
+      "WHEN `validateLogoFile` receives a 1048577-byte PNG or an `image/gif` file THE SYSTEM SHALL return an error message, and SHALL return `null` for a 1048576-byte PNG",
+      "WHEN `assessScannability` receives `DEFAULT_STYLE` and `https://ejemplo.com/` THE SYSTEM SHALL return an empty list",
+      "WHEN dots are `#bbbbbb` on background `#ffffff` THE SYSTEM SHALL return a `low-contrast` warning, and WHEN dots are `#ffffff` on background `#26251e` THE SYSTEM SHALL return an `inverted` warning",
+      "WHEN the payload exceeds the byte capacity of the effective level (2331 bytes for `M`, 1273 for `H`) THE SYSTEM SHALL return a `too-long` error, and WHEN a logo with size `0.35` is combined with override `M` THE SYSTEM SHALL return a `logo-too-big` warning",
+      "WHEN `src/styles/tokens.test.ts` parses `src/styles/tokens.css` THE SYSTEM SHALL find every text pair listed in the test at 4.5:1 or more and every border and focus pair at 3:1 or more"
+    ],
+    "verify": [
+      "npm test -- src/lib/style-options.test.ts src/lib/scannability.test.ts src/styles/tokens.test.ts",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-07-estilo-legibilidad",
+    "files": [
+      "src/lib/style-options.ts",
+      "src/lib/style-options.test.ts",
+      "src/lib/scannability.ts",
+      "src/lib/scannability.test.ts",
+      "src/styles/tokens.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T2",
+    "title": "Add renderer adapter and minimal URL generator island",
+    "epic": "02-generador",
+    "dependencies": ["E1-T3", "E1-T6", "E2-T1"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the home page loads THE SYSTEM SHALL show a `fieldset` with legend `Tipo de código` containing one radio per `QR_TYPES` record, with `Enlace (URL)` checked",
+      "WHEN `ejemplo.com` is typed into the `Dirección web` field THE SYSTEM SHALL render an `svg` inside `[data-testid=\"qr-preview\"]` within 5 seconds and show `https://ejemplo.com/` in `[data-testid=\"payload\"]`",
+      "WHEN the field holds `ftp://x.mx` THE SYSTEM SHALL remove the `svg` from the preview and show the text `Completa el formulario para ver tu código QR.`",
+      "WHEN the generator runs on the page THE SYSTEM SHALL raise no `pageerror` event",
+      "WHEN `npm run check` and `npm run lint` run THE SYSTEM SHALL exit 0"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm test",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/generator.spec.ts e2e/smoke.spec.ts"
+    ],
+    "checkpoint": "step-08-isla-generador",
+    "files": [
+      "src/lib/qr-renderer.ts",
+      "src/components/generator/Generator.astro",
+      "src/components/generator/generator-client.ts",
+      "src/pages/index.astro",
+      "e2e/generator.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T3",
+    "title": "Wire all seven forms with inline validation",
+    "epic": "02-generador",
+    "dependencies": ["E2-T2"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN the `WiFi` radio is chosen and SSID `Casa;Pérez` with password `clave123` is entered THE SYSTEM SHALL show `WIFI:T:WPA;S:Casa\\;Pérez;P:clave123;H:false;;` in `[data-testid=\"payload\"]` and an `svg` in the preview",
+      "WHEN the WhatsApp phone `123` loses focus THE SYSTEM SHALL show an error text under the field, set `aria-invalid=\"true\"`, list the error's id in `aria-describedby` and remove the `svg` from the preview",
+      "WHEN geolocation is granted at 19.4326, -99.1332 and `Usar mi ubicación` is activated THE SYSTEM SHALL fill latitude `19.432600` and longitude `-99.133200`, and WHEN geolocation fails with permission denied THE SYSTEM SHALL write a message into a `role=\"status\"` element",
+      "WHEN `https://maps.app.goo.gl/AbCdEf123` is pasted and `Leer coordenadas` is activated THE SYSTEM SHALL show an error that starts with `Los enlaces cortos`",
+      "WHEN the checked type radio has focus and ArrowRight is pressed THE SYSTEM SHALL check `WiFi` and show only its fieldset, and WHEN the user returns to `Enlace (URL)` THE SYSTEM SHALL keep the previously typed value",
+      "WHEN the texto field holds 1001 characters THE SYSTEM SHALL show a warning notice and still render the `svg`"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm test",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/forms.spec.ts e2e/generator.spec.ts"
+    ],
+    "checkpoint": "step-09-formularios",
+    "files": [
+      "src/components/generator/fields.ts",
+      "src/components/generator/TypeFields.astro",
+      "src/components/generator/Generator.astro",
+      "src/components/generator/generator-client.ts",
+      "e2e/forms.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T4",
+    "title": "Add customization panel and scannability warnings",
+    "epic": "02-generador",
+    "dependencies": ["E2-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `Personalizar diseño` is opened and the dots color is set to `#bbbbbb` THE SYSTEM SHALL list a finding containing `Contraste bajo` in `[data-testid=\"scan-findings\"]`",
+      "WHEN an SVG logo under 1 MB is uploaded THE SYSTEM SHALL show `H` in `[data-testid=\"ecc-effective\"]` and add an `image` element to the preview `svg`",
+      "WHEN a 1100000-byte file is uploaded as the logo THE SYSTEM SHALL show `El logo pesa más de 1 MB.` and leave the preview `svg` without an `image` element",
+      "WHEN a logo is present, its size is set to 35 % and error correction is set to `M` THE SYSTEM SHALL list a finding containing `Logo grande`",
+      "WHEN the dots style changes from `Cuadrados` to `Puntos` THE SYSTEM SHALL re-render the preview so its `svg` markup differs from the previous render",
+      "WHEN a PNG logo under 1 MB is uploaded in the production build that `npm run e2e` serves THE SYSTEM SHALL add an `image` element to the preview `svg` and log no `Content Security Policy` message to the console"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm test",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/customize.spec.ts e2e/forms.spec.ts"
+    ],
+    "checkpoint": "step-10-personalizacion",
+    "files": [
+      "src/components/generator/CustomizePanel.astro",
+      "src/components/generator/customize-client.ts",
+      "src/components/generator/Generator.astro",
+      "src/components/generator/generator-client.ts",
+      "e2e/customize.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E2-T5",
+    "title": "Add PNG/SVG downloads and copy-image",
+    "epic": "02-generador",
+    "dependencies": ["E2-T4"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN `Descargar PNG` is activated with a valid URL THE SYSTEM SHALL start a download named `qrapido-url.png` whose bytes begin with the PNG signature and whose IHDR width equals the selected export size (1024 by default, 512 when 512 is chosen)",
+      "WHEN `Descargar SVG` is activated THE SYSTEM SHALL start a download named `qrapido-url.svg` whose text contains `<svg`",
+      "WHEN the active type is WiFi THE SYSTEM SHALL name the PNG download `qrapido-wifi.png`",
+      "WHEN clipboard permissions are granted and `Copiar imagen` is activated THE SYSTEM SHALL announce `Imagen copiada al portapapeles.` in a `role=\"status\"` element",
+      "WHEN the payload is invalid THE SYSTEM SHALL disable `Descargar PNG`, `Descargar SVG` and `Copiar imagen`"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/export.spec.ts e2e/customize.spec.ts"
+    ],
+    "checkpoint": "step-11-descargas",
+    "files": [
+      "src/components/generator/export.ts",
+      "src/components/generator/Generator.astro",
+      "src/components/generator/generator-client.ts",
+      "e2e/export.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T1",
+    "title": "Build home hero, type cards and marquee",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E2-T2"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the home page loads at 1440×900 THE SYSTEM SHALL render exactly one `h1` reading `Generador de códigos QR gratis` and the line `7 tipos · PNG y SVG · 0 registros` fully inside the first 900 px",
+      "WHEN `Crear mi QR` is activated THE SYSTEM SHALL set the URL hash to `#generador` and bring `#generador` into the viewport, and `Ver tipos de QR` SHALL link to `#tipos`",
+      "WHEN `#tipos` renders THE SYSTEM SHALL show one link card per `QR_TYPES` record whose `href` ends in `<slug>/`",
+      "WHEN the marquee pause button is activated THE SYSTEM SHALL set `aria-pressed=\"true\"` and the track's `animation-play-state` SHALL be `paused`",
+      "WHEN `prefers-reduced-motion: reduce` is emulated THE SYSTEM SHALL give the marquee track `animation-name` `none` and every hero element opacity `1`"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/home.spec.ts e2e/generator.spec.ts e2e/layout.spec.ts"
+    ],
+    "checkpoint": "step-12-inicio-hero",
+    "files": [
+      "src/components/sections/Hero.astro",
+      "src/components/sections/TypesGrid.astro",
+      "src/components/sections/MarqueeRow.astro",
+      "src/pages/index.astro",
+      "e2e/home.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T2",
+    "title": "Add privacy, showcase, FAQ and close-word sections",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E3-T1"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN the home page renders THE SYSTEM SHALL include a `Privado por diseño` section whose diagram is an ordered list of 3 items ending in `PNG / SVG` and a note containing `Sin servidor`",
+      "WHEN the showcase section renders THE SYSTEM SHALL show 4 `svg` codes inside `[data-testid=\"showcase-qr\"]`, each with `data-payload` equal to `http://localhost:4321/qrapido/`",
+      "WHEN a question summary in `#preguntas` is activated THE SYSTEM SHALL open its `details` element, and the section SHALL hold between 3 and 5 questions",
+      "WHEN the viewport is 1440 px wide THE SYSTEM SHALL render the close word `QRápido` with a computed font size of at least 96 px",
+      "WHEN `npm run e2e -- e2e/home.spec.ts e2e/generator.spec.ts` runs THE SYSTEM SHALL exit 0"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e -- e2e/home.spec.ts e2e/generator.spec.ts"
+    ],
+    "checkpoint": "step-13-inicio-secciones",
+    "files": [
+      "src/components/sections/Privacy.astro",
+      "src/components/sections/Showcase.astro",
+      "src/components/sections/Faq.astro",
+      "src/pages/index.astro",
+      "e2e/home.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T3",
+    "title": "Write per-type SEO content and JSON-LD builders",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E1-T2"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `src/data/qr-types.test.ts` runs THE SYSTEM SHALL assert every record has a unique `title` of 10–60 characters and a unique `description` of 120–160 characters",
+      "WHEN the same test runs THE SYSTEM SHALL assert every `intro` has 2 or 3 sentences, every `steps` array has 3–5 items and every `faqs` array has 3–5 questions ending in `?` with non-empty answers",
+      "WHEN `faqPageLd` receives a record's FAQs THE SYSTEM SHALL return a `FAQPage` whose `mainEntity` holds one `Question` per FAQ, each with `acceptedAnswer.text` equal to the answer",
+      "WHEN `breadcrumbLd` receives the home page and a type page THE SYSTEM SHALL return a `BreadcrumbList` with positions 1 and 2 and absolute `item` URLs",
+      "WHEN `serializeLd` receives a string containing `</script>` THE SYSTEM SHALL return JSON that does not contain the substring `</script>`",
+      "WHEN `npm test` runs THE SYSTEM SHALL exit 0"
+    ],
+    "verify": [
+      "npm test -- src/data/qr-types.test.ts src/lib/jsonld.test.ts",
+      "npm test",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-14-contenido-tipos",
+    "files": [
+      "src/data/qr-types.ts",
+      "src/data/qr-types.test.ts",
+      "src/lib/jsonld.ts",
+      "src/lib/jsonld.test.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T4",
+    "title": "Generate the per-type pages and the 404 page",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E3-T2", "E3-T3"],
+    "priority": "p0",
+    "acceptance": [
+      "WHEN each `QR_TYPES` slug is requested at `http://localhost:4321/qrapido/<slug>/` THE SYSTEM SHALL return 200 with the record's `h1`, its `title` and a canonical link equal to that URL",
+      "WHEN a type page loads THE SYSTEM SHALL check that type's radio in the generator",
+      "WHEN a type page's JSON-LD blocks are parsed THE SYSTEM SHALL find a `FAQPage` with one `Question` per record FAQ and a `BreadcrumbList` with 2 items",
+      "WHEN the home page's JSON-LD is parsed THE SYSTEM SHALL find a `WebApplication` whose `offers.price` is `0`",
+      "WHEN `no-existe/` is requested THE SYSTEM SHALL return status 404 with an `h1` reading `No encontramos esa página` and `<meta name=\"robots\" content=\"noindex\">`"
+    ],
+    "verify": [
+      "npm run check",
+      "npm run lint",
+      "npm run e2e -- e2e/type-pages.spec.ts e2e/layout.spec.ts"
+    ],
+    "checkpoint": "step-15-paginas-tipo",
+    "files": [
+      "src/layouts/BaseLayout.astro",
+      "src/pages/[slug].astro",
+      "src/pages/404.astro",
+      "src/pages/index.astro",
+      "e2e/type-pages.spec.ts"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T5",
+    "title": "Add robots, llms.txt, OG images and pass the SEO audit",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E3-T4"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `npm run capture -- og` runs THE SYSTEM SHALL write `public/og/inicio.png` and one `public/og/<slug>.png` per `QR_TYPES` record, each a 1200×630 PNG",
+      "WHEN `npm run build` runs THE SYSTEM SHALL emit `robots.txt` with a `Sitemap:` line pointing to the absolute `sitemap-index.xml` URL and `llms.txt` listing the home page and every type page with absolute URLs",
+      "WHEN `npm run audit:seo` runs over `dist/` THE SYSTEM SHALL exit 0, having found unique titles and descriptions, one canonical per indexable page, an existing 1200×630 `og:image` per page, valid JSON-LD and every internal link resolving to a built file under the base path",
+      "WHEN the same audit compares the sitemap with the canonical URLs THE SYSTEM SHALL find both sets equal and the 404 page absent from the sitemap"
+    ],
+    "verify": [
+      "npm run capture -- og",
+      "npm run build",
+      "npm run audit:seo",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-16-superficie-seo",
+    "files": [
+      "src/pages/robots.txt.ts",
+      "src/pages/llms.txt.ts",
+      "scripts/capture.mjs",
+      "public/og/*.png"
+    ],
+    "status": "pending"
+  },
+  {
+    "id": "E3-T6",
+    "title": "Pass accessibility, responsive, budget; add README",
+    "epic": "03-sitio-y-lanzamiento",
+    "dependencies": ["E2-T5", "E3-T5"],
+    "priority": "p1",
+    "acceptance": [
+      "WHEN `e2e/a11y.spec.ts` runs axe with the WCAG 2.2 AA tags on the home page, every type page and the 404 page THE SYSTEM SHALL report zero `serious` or `critical` violations",
+      "WHEN the home page is traversed with Tab THE SYSTEM SHALL show an outline style other than `none` on the focused `Crear mi QR` link, and at 390 px every `.button`, form control and type-selector label SHALL be at least 44 px tall",
+      "WHEN `e2e/responsive.spec.ts` loads the home page and every type page at 320, 390, 768 and 1440 px wide THE SYSTEM SHALL report a `scrollWidth` no greater than the `clientWidth`",
+      "WHEN the home page loads and generates a code THE SYSTEM SHALL issue no request outside `http://localhost:4321/` other than `data:` and `blob:` URLs",
+      "WHEN `npm run audit:budget` runs THE SYSTEM SHALL measure the gzip size of all JavaScript reachable from `dist/index.html` at 122880 bytes or less and exit 0",
+      "WHEN `npm run check:readme` runs THE SYSTEM SHALL exit 0, having found every required README section, both screenshots as existing PNG files and a LICENSE starting with `MIT License`"
+    ],
+    "verify": [
+      "npm run build",
+      "npm run audit:budget",
+      "npm run e2e",
+      "npm run capture -- screens",
+      "npm run check:readme",
+      "npm test",
+      "npm run check",
+      "npm run lint"
+    ],
+    "checkpoint": "step-17-accesibilidad-readme",
+    "files": [
+      "e2e/a11y.spec.ts",
+      "e2e/responsive.spec.ts",
+      "README.md",
+      "LICENSE",
+      "docs/screenshots/*.png"
+    ],
+    "status": "pending"
+  }
+]
