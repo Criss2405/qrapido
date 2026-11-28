@@ -4,7 +4,7 @@ Crea códigos QR de URL, WiFi, WhatsApp, texto, correo, contacto y ubicación, p
 
 ## Demo en vivo
 
-[Abrir QRápido en GitHub Pages](../../deployments/github-pages)
+[criss2405.github.io/qrapido](https://criss2405.github.io/qrapido/)
 
 ## Capturas
 
