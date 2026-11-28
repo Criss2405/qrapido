@@ -113,7 +113,7 @@
       "src/lib/payloads/email.ts",
       "src/lib/payloads/basic.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T5",
