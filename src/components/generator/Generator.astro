@@ -119,7 +119,8 @@ const { initialType } = Astro.props;
 
   .type-option input {
     position: absolute;
-    inset: 0;
+    /* -1px cubre también el borde: el radio mide lo mismo que la píldora (44 px). */
+    inset: -1px;
     margin: 0;
     opacity: 0;
     cursor: pointer;
