@@ -1,6 +1,7 @@
 ---
 import { QR_TYPES, type QrTypeId } from '../../data/qr-types.ts';
 import CustomizePanel from './CustomizePanel.astro';
+import ExportActions from './ExportActions.astro';
 import TypeFields from './TypeFields.astro';
 
 interface Props {
@@ -58,6 +59,7 @@ const { initialType } = Astro.props;
         <output class="payload" data-testid="payload" aria-label="Contenido del código"></output>
       </div>
       <ul class="findings" data-testid="scan-findings" aria-live="polite"></ul>
+      <ExportActions />
     </div>
   </div>
 </section>

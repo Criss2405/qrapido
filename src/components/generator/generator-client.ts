@@ -8,6 +8,7 @@ import { createPreview } from '../../lib/qr-renderer.ts';
 import { assessScannability } from '../../lib/scannability.ts';
 import { DEFAULT_STYLE, resolveEcc, type StyleOptions } from '../../lib/style-options.ts';
 import { initCustomize } from './customize-client.ts';
+import { canCopy, copyQr, downloadQr } from './export.ts';
 import { errorId, TEXTO_MAX, warningId } from './fields.ts';
 
 export type GeneratorStore = { type: QrTypeId; inputs: PayloadInputs; style: StyleOptions };
@@ -60,6 +61,22 @@ export function initGenerator(root: HTMLElement): void {
     const type = fieldset.dataset.type;
     if (isQrTypeId(type)) fieldsets.set(type, fieldset);
   }
+
+  const copyButton = root.querySelector<HTMLButtonElement>('[data-copy]');
+  if (copyButton && !canCopy()) copyButton.hidden = true;
+  const exportButtons = [
+    ...root.querySelectorAll<HTMLButtonElement>('[data-export]'),
+    ...(copyButton && !copyButton.hidden ? [copyButton] : []),
+  ];
+  const exportStatus = root.querySelector<HTMLElement>('[data-export-status]');
+  let exportReady = false;
+  let busy = false;
+  const syncExportButtons = () => {
+    for (const button of exportButtons) button.disabled = !exportReady || busy;
+  };
+  const announce = (message: string) => {
+    if (exportStatus) exportStatus.textContent = message;
+  };
 
   // Campos que ya perdieron el foco o cambiaron: solo ellos muestran errores.
   const touched = new Set<string>();
@@ -135,9 +152,13 @@ export function initGenerator(root: HTMLElement): void {
       );
     }
     if (eccOut) eccOut.textContent = resolveEcc(store.style);
-    root.dataset.blocked = String(findings.some((finding) => finding.level === 'error'));
+    const blocked = findings.some((finding) => finding.level === 'error');
+    root.dataset.blocked = String(blocked);
+    exportReady = result.ok && !blocked;
+    syncExportButtons();
 
-    if (result.ok) {
+    // Con un error de legibilidad (demasiado largo) no se dibuja: la librería no cabe el payload.
+    if (result.ok && !blocked) {
       const request = { data: result.value, style: store.style, size: PREVIEW_SIZE };
       if (preview) preview.update(request);
       else preview = createPreview(canvas, request);
@@ -200,6 +221,32 @@ export function initGenerator(root: HTMLElement): void {
   if (checked && isQrTypeId(checked.value)) store.type = checked.value;
   for (const field of root.querySelectorAll<FieldElement>('fieldset[data-type] [name]')) {
     readField(field);
+  }
+
+  for (const button of exportButtons) {
+    button.addEventListener('click', async () => {
+      const kind = button.dataset.export === 'svg' ? 'svg' : button.dataset.export ? 'png' : null;
+      busy = true;
+      syncExportButtons();
+      try {
+        if (kind) {
+          const name = await downloadQr(store, kind);
+          announce(`Descarga lista: ${name}`);
+        } else {
+          await copyQr(store);
+          announce('Imagen copiada al portapapeles.');
+        }
+      } catch {
+        announce(
+          kind
+            ? 'No se pudo generar la imagen.'
+            : 'No se pudo copiar la imagen. Usa Descargar PNG.',
+        );
+      } finally {
+        busy = false;
+        syncExportButtons();
+      }
+    });
   }
 
   initCustomize(root, (style) => {

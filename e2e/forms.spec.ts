@@ -76,9 +76,12 @@ test('un permiso denegado se anuncia en role="status"', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('radio', { name: 'Ubicación' }).check();
   await page.getByRole('button', { name: 'Usar mi ubicación' }).click();
-  await expect(page.getByRole('status')).toHaveText(
-    'No diste permiso para usar tu ubicación. Escribe las coordenadas o pega un enlace de Google Maps.',
-  );
+  await expect(
+    page.getByRole('status').filter({
+      hasText:
+        'No diste permiso para usar tu ubicación. Escribe las coordenadas o pega un enlace de Google Maps.',
+    }),
+  ).toBeVisible();
 });
 
 test('un enlace corto de Maps muestra el aviso de enlaces cortos', async ({ page }) => {
@@ -88,7 +91,7 @@ test('un enlace corto de Maps muestra el aviso de enlaces cortos', async ({ page
     .getByLabel('Enlace de Google Maps', { exact: true })
     .fill('https://maps.app.goo.gl/AbCdEf123');
   await page.getByRole('button', { name: 'Leer coordenadas' }).click();
-  await expect(page.getByRole('status')).toHaveText(/^Los enlaces cortos/);
+  await expect(page.getByRole('status').filter({ hasText: /^Los enlaces cortos/ })).toBeVisible();
 });
 
 test('un enlace completo de Maps llena las coordenadas', async ({ page }) => {

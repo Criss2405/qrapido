@@ -324,7 +324,7 @@
       "src/components/generator/generator-client.ts",
       "e2e/export.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T1",
