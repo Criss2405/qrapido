@@ -263,7 +263,7 @@
       "src/components/generator/generator-client.ts",
       "e2e/forms.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T4",

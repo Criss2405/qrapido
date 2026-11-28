@@ -1,5 +1,6 @@
 ---
 import { QR_TYPES, type QrTypeId } from '../../data/qr-types.ts';
+import TypeFields from './TypeFields.astro';
 
 interface Props {
   initialType: QrTypeId;
@@ -38,20 +39,7 @@ const { initialType } = Astro.props;
         </div>
       </fieldset>
 
-      <fieldset class="fields" data-type-fields="url">
-        <legend class="sr-only">Datos del enlace</legend>
-        <div class="field">
-          <label for="url-url">Dirección web</label>
-          <input
-            id="url-url"
-            name="url"
-            type="url"
-            inputmode="url"
-            autocomplete="url"
-            placeholder="https://tusitio.mx"
-          />
-        </div>
-      </fieldset>
+      <TypeFields initialType={initialType} />
     </div>
 
     <div class="output">
@@ -141,28 +129,6 @@ const { initialType } = Astro.props;
   .type-option:has(input:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-  }
-
-  .fields {
-    margin-top: var(--space-6);
-  }
-
-  .field {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .field label {
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .field input {
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-input);
-    background: var(--canvas);
   }
 
   .preview-card {

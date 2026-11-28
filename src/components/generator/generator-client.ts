@@ -2,20 +2,43 @@
 import type { QrTypeId } from '../../data/qr-types.ts';
 import { QR_TYPE_IDS } from '../../data/qr-types.ts';
 import { EMPTY_INPUTS, encodePayload, type PayloadInputs } from '../../lib/payloads/encode.ts';
+import { parseMapsLink } from '../../lib/payloads/maps-link.ts';
+import type { FieldErrors } from '../../lib/payloads/result.ts';
 import { createPreview } from '../../lib/qr-renderer.ts';
 import { DEFAULT_STYLE, type StyleOptions } from '../../lib/style-options.ts';
+import { errorId, TEXTO_MAX, warningId } from './fields.ts';
 
 export type GeneratorStore = { type: QrTypeId; inputs: PayloadInputs; style: StyleOptions };
 
+type FieldElement = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
 const PREVIEW_SIZE = 280;
 const EMPTY_LABEL = 'Vista previa del código QR: sin contenido';
+const GEO_DENIED =
+  'No diste permiso para usar tu ubicación. Escribe las coordenadas o pega un enlace de Google Maps.';
+const GEO_FAILED = 'No pudimos obtener tu ubicación. Intenta de nuevo o escribe las coordenadas.';
+const GEO_BUSY = 'Buscando tu ubicación…';
 
-function isQrTypeId(value: string): value is QrTypeId {
-  return (QR_TYPE_IDS as readonly string[]).includes(value);
+function isQrTypeId(value: string | undefined): value is QrTypeId {
+  return value !== undefined && (QR_TYPE_IDS as readonly string[]).includes(value);
+}
+
+function isField(target: EventTarget | null): target is FieldElement {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement ||
+    target instanceof HTMLTextAreaElement
+  );
+}
+
+function fieldValue(field: FieldElement): string | boolean {
+  return field instanceof HTMLInputElement && field.type === 'checkbox'
+    ? field.checked
+    : field.value;
 }
 
 export function initGenerator(root: HTMLElement): void {
-  const initial = root.dataset.initialType ?? 'url';
+  const initial = root.dataset.initialType;
   const store: GeneratorStore = {
     type: isQrTypeId(initial) ? initial : 'url',
     inputs: structuredClone(EMPTY_INPUTS),
@@ -28,12 +51,71 @@ export function initGenerator(root: HTMLElement): void {
   const payloadOut = root.querySelector<HTMLOutputElement>('[data-testid="payload"]');
   if (!previewBox || !canvas || !empty || !payloadOut) return;
 
+  const fieldsets = new Map<QrTypeId, HTMLFieldSetElement>();
+  for (const fieldset of root.querySelectorAll<HTMLFieldSetElement>('fieldset[data-type]')) {
+    const type = fieldset.dataset.type;
+    if (isQrTypeId(type)) fieldsets.set(type, fieldset);
+  }
+
+  // Campos que ya perdieron el foco o cambiaron: solo ellos muestran errores.
+  const touched = new Set<string>();
   let preview: ReturnType<typeof createPreview> | null = null;
   let frame = 0;
 
+  const inputsOf = (type: QrTypeId) => store.inputs[type] as Record<string, string | boolean>;
+
+  const showFieldMessages = (type: QrTypeId, errors: FieldErrors, warnings: FieldErrors) => {
+    const fieldset = fieldsets.get(type);
+    if (!fieldset) return;
+    for (const name of Object.keys(inputsOf(type))) {
+      const field = fieldset.querySelector<FieldElement>(`[name="${name}"]`);
+      const errorEl = root.querySelector<HTMLElement>(`#${errorId(type, name)}`);
+      const warnEl = root.querySelector<HTMLElement>(`#${warningId(type, name)}`);
+      const message = touched.has(`${type}.${name}`) ? errors[name] : undefined;
+
+      if (field && errorEl) {
+        const base = field.dataset.describedbyBase ?? '';
+        if (message) {
+          errorEl.textContent = message;
+          errorEl.hidden = false;
+          field.setAttribute('aria-invalid', 'true');
+          field.setAttribute('aria-describedby', [base, errorEl.id].filter(Boolean).join(' '));
+        } else {
+          errorEl.textContent = '';
+          errorEl.hidden = true;
+          field.removeAttribute('aria-invalid');
+          if (base) field.setAttribute('aria-describedby', base);
+          else field.removeAttribute('aria-describedby');
+        }
+      }
+
+      if (warnEl) {
+        warnEl.textContent = warnings[name] ?? '';
+        warnEl.hidden = !warnings[name];
+      }
+    }
+  };
+
+  const syncTypeUi = () => {
+    for (const [type, fieldset] of fieldsets) fieldset.hidden = type !== store.type;
+
+    const wifi = fieldsets.get('wifi');
+    const passwordField = wifi?.querySelector<HTMLElement>('[data-field="password"]');
+    if (passwordField) passwordField.hidden = store.inputs.wifi.security === 'nopass';
+
+    const counter = fieldsets.get('texto')?.querySelector<HTMLElement>('[data-counter]');
+    if (counter) counter.textContent = `${[...store.inputs.texto.texto].length} / ${TEXTO_MAX}`;
+  };
+
   const render = () => {
     frame = 0;
+    syncTypeUi();
     const result = encodePayload(store.type, store.inputs[store.type]);
+    showFieldMessages(
+      store.type,
+      result.ok ? {} : result.errors,
+      result.ok ? (result.warnings ?? {}) : {},
+    );
 
     if (result.ok) {
       const request = { data: result.value, style: store.style, size: PREVIEW_SIZE };
@@ -57,33 +139,112 @@ export function initGenerator(root: HTMLElement): void {
     if (frame === 0) frame = requestAnimationFrame(render);
   };
 
-  const onFieldChange = (event: Event) => {
+  /** Copia el valor del campo al store; devuelve la clave `tipo.campo` o null. */
+  const readField = (field: FieldElement): string | null => {
+    const type = field.closest<HTMLElement>('fieldset[data-type]')?.dataset.type;
+    if (!isQrTypeId(type)) return null;
+    const inputs = inputsOf(type);
+    if (!(field.name in inputs)) return null;
+    inputs[field.name] = fieldValue(field);
+    return `${type}.${field.name}`;
+  };
+
+  const onInput = (event: Event) => {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+    if (!isField(target)) return;
     if (target instanceof HTMLInputElement && target.type === 'radio' && target.name === 'type') {
       if (isQrTypeId(target.value)) store.type = target.value;
       schedule();
       return;
     }
-
-    const fieldset = target.closest<HTMLElement>('[data-type-fields]');
-    const type = fieldset?.dataset.typeFields;
-    if (!type || !isQrTypeId(type)) return;
-    const inputs = store.inputs[type] as Record<string, unknown>;
-    if (!(target.name in inputs)) return;
-    inputs[target.name] =
-      target instanceof HTMLInputElement && target.type === 'checkbox'
-        ? target.checked
-        : target.value;
+    const key = readField(target);
+    if (!key) return;
+    if (event.type === 'change') touched.add(key);
     schedule();
   };
 
-  root.addEventListener('input', onFieldChange);
-  root.addEventListener('change', onFieldChange);
+  const onBlur = (event: FocusEvent) => {
+    if (!isField(event.target)) return;
+    const key = readField(event.target);
+    if (!key) return;
+    touched.add(key);
+    schedule();
+  };
 
-  // Recoge valores que el navegador haya restaurado al volver a la página.
-  for (const field of root.querySelectorAll<HTMLInputElement>('[data-type-fields] input')) {
-    if (field.value !== '') onFieldChange({ target: field } as unknown as Event);
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onInput);
+  root.addEventListener('focusout', onBlur);
+
+  // Recoge el tipo y los valores que el navegador haya restaurado al volver a la página.
+  const checked = root.querySelector<HTMLInputElement>('input[name="type"]:checked');
+  if (checked && isQrTypeId(checked.value)) store.type = checked.value;
+  for (const field of root.querySelectorAll<FieldElement>('fieldset[data-type] [name]')) {
+    readField(field);
   }
+
+  initLocationTools(root, (lat, lng) => {
+    const fieldset = fieldsets.get('ubicacion');
+    for (const [name, value] of [
+      ['lat', lat],
+      ['lng', lng],
+    ] as const) {
+      const field = fieldset?.querySelector<HTMLInputElement>(`[name="${name}"]`);
+      if (field) field.value = value;
+      store.inputs.ubicacion[name] = value;
+      touched.add(`ubicacion.${name}`);
+    }
+    schedule();
+  });
+
   schedule();
+}
+
+function initLocationTools(root: HTMLElement, fill: (lat: string, lng: string) => void): void {
+  const status = root.querySelector<HTMLElement>('[data-location-status]');
+  const geoButton = root.querySelector<HTMLButtonElement>('[data-geolocate]');
+  const mapsInput = root.querySelector<HTMLInputElement>('[data-maps-link]');
+  const mapsButton = root.querySelector<HTMLButtonElement>('[data-read-maps]');
+  const say = (message: string) => {
+    if (status) status.textContent = message;
+  };
+
+  if (geoButton && 'geolocation' in navigator) {
+    const idleLabel = geoButton.textContent?.trim() ?? 'Usar mi ubicación';
+    geoButton.hidden = false;
+    geoButton.addEventListener('click', () => {
+      geoButton.setAttribute('aria-busy', 'true');
+      geoButton.disabled = true;
+      geoButton.textContent = GEO_BUSY;
+      say(GEO_BUSY);
+      const done = () => {
+        geoButton.removeAttribute('aria-busy');
+        geoButton.disabled = false;
+        geoButton.textContent = idleLabel;
+      };
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          done();
+          fill(position.coords.latitude.toFixed(6), position.coords.longitude.toFixed(6));
+          say('Listo: usamos tu ubicación actual.');
+        },
+        (error) => {
+          done();
+          say(error.code === error.PERMISSION_DENIED ? GEO_DENIED : GEO_FAILED);
+        },
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      );
+    });
+  }
+
+  if (mapsInput && mapsButton) {
+    mapsButton.addEventListener('click', () => {
+      const result = parseMapsLink(mapsInput.value);
+      if (result.ok) {
+        fill(result.lat, result.lng);
+        say('Listo: leímos las coordenadas del enlace.');
+      } else {
+        say(result.error);
+      }
+    });
+  }
 }
