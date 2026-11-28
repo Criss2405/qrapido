@@ -1,4 +1,5 @@
 ---
+import Generator from '../components/generator/Generator.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -8,4 +9,5 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   path=""
 >
   <h1>Generador de códigos QR gratis</h1>
+  <Generator initialType="url" />
 </BaseLayout>

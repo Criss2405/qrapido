@@ -1,0 +1,240 @@
+---
+import { QR_TYPES, type QrTypeId } from '../../data/qr-types.ts';
+
+interface Props {
+  initialType: QrTypeId;
+}
+
+const { initialType } = Astro.props;
+---
+
+<section
+  id="generador"
+  class="generator"
+  data-generator
+  data-initial-type={initialType}
+  aria-labelledby="generador-titulo"
+>
+  <h2 id="generador-titulo">Crea tu código QR</h2>
+
+  <div class="layout">
+    <div class="controls">
+      <fieldset class="types">
+        <legend>Tipo de código</legend>
+        <div class="type-options">
+          {
+            QR_TYPES.map((type) => (
+              <label class="type-option">
+                <input
+                  type="radio"
+                  name="type"
+                  value={type.id}
+                  checked={type.id === initialType}
+                />
+                <span>{type.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="fields" data-type-fields="url">
+        <legend class="sr-only">Datos del enlace</legend>
+        <div class="field">
+          <label for="url-url">Dirección web</label>
+          <input
+            id="url-url"
+            name="url"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="https://tusitio.mx"
+          />
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="output">
+      <div class="preview-card">
+        <div
+          class="preview"
+          data-testid="qr-preview"
+          role="img"
+          aria-label="Vista previa del código QR: sin contenido"
+        >
+          <div class="canvas" data-qr-canvas hidden></div>
+          <p class="empty" data-qr-empty>Completa el formulario para ver tu código QR.</p>
+        </div>
+        <output class="payload" data-testid="payload" aria-label="Contenido del código"></output>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .generator {
+    padding: var(--space-6);
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-frame);
+  }
+
+  h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-bottom: var(--space-3);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .type-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .type-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--canvas);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .type-option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .type-option:has(input:checked) {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--canvas);
+  }
+
+  .type-option:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .fields {
+    margin-top: var(--space-6);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .field label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .field input {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-input);
+    background: var(--canvas);
+  }
+
+  .preview-card {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    padding: var(--space-6);
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+  }
+
+  .preview {
+    display: grid;
+    place-items: center;
+    width: min(100%, 240px);
+    aspect-ratio: 1;
+  }
+
+  .canvas {
+    width: 100%;
+  }
+
+  .canvas :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .empty {
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .payload {
+    max-width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .payload:empty {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .generator {
+      padding: var(--space-8);
+    }
+
+    .layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+      align-items: start;
+    }
+
+    .output {
+      position: sticky;
+      top: var(--space-6);
+    }
+
+    .preview {
+      width: min(100%, 280px);
+    }
+  }
+</style>
+
+<script>
+  import { initGenerator } from './generator-client.ts';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-generator]')) {
+    initGenerator(root);
+  }
+</script>

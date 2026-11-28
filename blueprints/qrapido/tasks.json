@@ -231,7 +231,7 @@
       "src/pages/index.astro",
       "e2e/generator.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T3",
