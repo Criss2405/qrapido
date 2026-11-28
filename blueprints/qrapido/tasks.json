@@ -469,7 +469,7 @@
       "scripts/capture.mjs",
       "public/og/*.png"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T6",
