@@ -1,0 +1,234 @@
+---
+import { DEFAULT_STYLE as D } from '../../lib/style-options.ts';
+
+const dotTypes = [
+  ['square', 'Cuadrados'],
+  ['dots', 'Puntos'],
+  ['rounded', 'Redondeados'],
+  ['classy', 'Clásicos'],
+  ['classy-rounded', 'Clásicos redondeados'],
+  ['extra-rounded', 'Muy redondeados'],
+];
+const squareTypes = [
+  ['square', 'Cuadrado'],
+  ['dot', 'Punto'],
+  ['extra-rounded', 'Muy redondeado'],
+];
+const dotCenterTypes = [
+  ['square', 'Cuadrado'],
+  ['dot', 'Punto'],
+];
+const eccOptions = [
+  ['auto', 'Automática'],
+  ['L', 'L (7 %)'],
+  ['M', 'M (15 %)'],
+  ['Q', 'Q (25 %)'],
+  ['H', 'H (30 %)'],
+];
+const exportSizes = [512, 1024, 2048];
+---
+
+<details class="customize" data-customize>
+  <summary>Personalizar diseño</summary>
+  <div class="groups">
+    <fieldset>
+      <legend>Puntos</legend>
+      <label for="c-dotsType">Estilo de puntos</label>
+      <select id="c-dotsType" data-style="dotsType">
+        {dotTypes.map(([v, l]) => <option value={v} selected={v === D.dotsType}>{l}</option>)}
+      </select>
+      <div class="row">
+        <label class="inline"><input type="radio" name="dotsFill" value="solid" checked /> Color sólido</label>
+        <label class="inline"><input type="radio" name="dotsFill" value="gradient" /> Degradado</label>
+      </div>
+      <div data-solid>
+        <label for="c-dotsColor">Color de puntos</label>
+        <input id="c-dotsColor" type="color" data-style="dotsColor" value={D.dotsColor} />
+      </div>
+      <div data-gradient hidden>
+        <label for="c-gradientType">Tipo de degradado</label>
+        <select id="c-gradientType" data-style="gradientType">
+          <option value="linear" selected>Lineal</option>
+          <option value="radial">Radial</option>
+        </select>
+        <label for="c-rotation">Rotación <output for="c-rotation" data-out="rotation">0°</output></label>
+        <input id="c-rotation" type="range" min="0" max="360" step="15" value="0" data-style="rotation" />
+        <label for="c-gradientFrom">Color inicial</label>
+        <input id="c-gradientFrom" type="color" value={D.dotsColor} data-style="gradientFrom" />
+        <label for="c-gradientTo">Color final</label>
+        <input id="c-gradientTo" type="color" value="#2456d6" data-style="gradientTo" />
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fondo</legend>
+      <label for="c-backgroundColor">Color de fondo</label>
+      <input id="c-backgroundColor" type="color" value={D.backgroundColor} data-style="backgroundColor" />
+      <label class="inline"><input type="checkbox" data-style="transparentBackground" /> Fondo transparente</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Esquinas</legend>
+      <label for="c-cornersSquareType">Estilo del marco</label>
+      <select id="c-cornersSquareType" data-style="cornersSquareType">
+        {squareTypes.map(([v, l]) => <option value={v} selected={v === D.cornersSquareType}>{l}</option>)}
+      </select>
+      <label for="c-cornersSquareColor">Color del marco</label>
+      <input id="c-cornersSquareColor" type="color" value={D.cornersSquareColor} data-style="cornersSquareColor" />
+      <label for="c-cornersDotType">Estilo del centro</label>
+      <select id="c-cornersDotType" data-style="cornersDotType">
+        {dotCenterTypes.map(([v, l]) => <option value={v} selected={v === D.cornersDotType}>{l}</option>)}
+      </select>
+      <label for="c-cornersDotColor">Color del centro</label>
+      <input id="c-cornersDotColor" type="color" value={D.cornersDotColor} data-style="cornersDotColor" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Logo</legend>
+      <label for="c-logo">Logo</label>
+      <input
+        id="c-logo"
+        type="file"
+        accept="image/png,image/jpeg,image/svg+xml"
+        aria-describedby="c-logo-help"
+        data-describedby-base="c-logo-help"
+        data-logo
+      />
+      <p class="help" id="c-logo-help">PNG, JPG o SVG de hasta 1 MB.</p>
+      <p class="field-error" id="err-logo" hidden></p>
+      <label for="c-logoSize">Tamaño del logo <output for="c-logoSize" data-out="logoSize">{D.logoSize * 100} %</output></label>
+      <input id="c-logoSize" type="range" min="15" max="40" step="1" value={D.logoSize * 100} data-style="logoSize" />
+      <button type="button" class="button-secondary" data-logo-remove disabled>Quitar logo</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ajustes</legend>
+      <label for="c-margin">Margen <output for="c-margin" data-out="margin">{D.margin}</output></label>
+      <input id="c-margin" type="range" min="0" max="40" step="1" value={D.margin} data-style="margin" />
+      <label for="c-eccOverride">Corrección de errores</label>
+      <select id="c-eccOverride" data-style="eccOverride">
+        {eccOptions.map(([v, l]) => <option value={v} selected={v === D.eccOverride}>{l}</option>)}
+      </select>
+      <p class="help">En uso: <output data-testid="ecc-effective">M</output></p>
+      <label for="c-exportSize">Tamaño de exportación</label>
+      <select id="c-exportSize" data-style="exportSize">
+        {exportSizes.map((v) => <option value={v} selected={v === D.exportSize}>{v} px</option>)}
+      </select>
+    </fieldset>
+  </div>
+</details>
+
+<style>
+  .customize {
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-4);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .groups {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-4);
+  }
+
+  fieldset,
+  [data-solid],
+  [data-gradient] {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  legend {
+    margin-bottom: var(--space-2);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  label {
+    font-size: 0.9375rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .inline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+  }
+
+  select,
+  input[type='file'] {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-input);
+    background: var(--canvas);
+  }
+
+  input[type='color'] {
+    width: 64px;
+    min-height: 44px;
+    padding: var(--space-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-input);
+    background: var(--canvas);
+  }
+
+  input[type='range'] {
+    accent-color: var(--primary);
+  }
+
+  .help {
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
+  .field-error {
+    color: var(--destructive);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .button-secondary {
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--canvas);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .button-secondary:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @media (min-width: 768px) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -295,7 +295,7 @@
       "src/components/generator/generator-client.ts",
       "e2e/customize.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E2-T5",

@@ -5,7 +5,9 @@ import { EMPTY_INPUTS, encodePayload, type PayloadInputs } from '../../lib/paylo
 import { parseMapsLink } from '../../lib/payloads/maps-link.ts';
 import type { FieldErrors } from '../../lib/payloads/result.ts';
 import { createPreview } from '../../lib/qr-renderer.ts';
-import { DEFAULT_STYLE, type StyleOptions } from '../../lib/style-options.ts';
+import { assessScannability } from '../../lib/scannability.ts';
+import { DEFAULT_STYLE, resolveEcc, type StyleOptions } from '../../lib/style-options.ts';
+import { initCustomize } from './customize-client.ts';
 import { errorId, TEXTO_MAX, warningId } from './fields.ts';
 
 export type GeneratorStore = { type: QrTypeId; inputs: PayloadInputs; style: StyleOptions };
@@ -49,6 +51,8 @@ export function initGenerator(root: HTMLElement): void {
   const canvas = root.querySelector<HTMLElement>('[data-qr-canvas]');
   const empty = root.querySelector<HTMLElement>('[data-qr-empty]');
   const payloadOut = root.querySelector<HTMLOutputElement>('[data-testid="payload"]');
+  const findingsList = root.querySelector<HTMLUListElement>('[data-testid="scan-findings"]');
+  const eccOut = root.querySelector<HTMLOutputElement>('[data-testid="ecc-effective"]');
   if (!previewBox || !canvas || !empty || !payloadOut) return;
 
   const fieldsets = new Map<QrTypeId, HTMLFieldSetElement>();
@@ -117,6 +121,22 @@ export function initGenerator(root: HTMLElement): void {
       result.ok ? (result.warnings ?? {}) : {},
     );
 
+    // Los avisos de estilo se muestran siempre; el de capacidad solo con un payload válido.
+    const findings = assessScannability(result.ok ? result.value : '', store.style);
+    if (findingsList) {
+      findingsList.replaceChildren(
+        ...findings.map((finding) => {
+          const item = document.createElement('li');
+          item.className = `notice notice--${finding.level}`;
+          item.dataset.code = finding.code;
+          item.textContent = finding.message;
+          return item;
+        }),
+      );
+    }
+    if (eccOut) eccOut.textContent = resolveEcc(store.style);
+    root.dataset.blocked = String(findings.some((finding) => finding.level === 'error'));
+
     if (result.ok) {
       const request = { data: result.value, style: store.style, size: PREVIEW_SIZE };
       if (preview) preview.update(request);
@@ -181,6 +201,11 @@ export function initGenerator(root: HTMLElement): void {
   for (const field of root.querySelectorAll<FieldElement>('fieldset[data-type] [name]')) {
     readField(field);
   }
+
+  initCustomize(root, (style) => {
+    store.style = style;
+    schedule();
+  });
 
   initLocationTools(root, (lat, lng) => {
     const fieldset = fieldsets.get('ubicacion');
