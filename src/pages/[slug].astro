@@ -1,0 +1,159 @@
+---
+import Generator from '../components/generator/Generator.astro';
+import Faq from '../components/sections/Faq.astro';
+import { QR_TYPES, type QrTypeRecord } from '../data/qr-types.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbLd, faqPageLd } from '../lib/jsonld.ts';
+import { url } from '../lib/paths.ts';
+
+export function getStaticPaths() {
+  return QR_TYPES.map((record) => ({ params: { slug: record.slug }, props: { record } }));
+}
+
+interface Props {
+  record: QrTypeRecord;
+}
+
+const { record } = Astro.props;
+const path = `${record.slug}/`;
+const homeUrl = new URL(url(''), Astro.site).href;
+const pageUrl = new URL(url(path), Astro.site).href;
+const others = QR_TYPES.filter((type) => type.id !== record.id);
+---
+
+<BaseLayout
+  title={record.title}
+  description={record.description}
+  path={path}
+  ogImage={`og/${record.slug}.png`}
+  jsonLd={[
+    faqPageLd(record.faqs),
+    breadcrumbLd([
+      { name: 'Inicio', url: homeUrl },
+      { name: record.label, url: pageUrl },
+    ]),
+  ]}
+>
+  <div class="wrap page">
+    <nav aria-label="Migas de pan" class="crumbs">
+      <ol>
+        <li><a href={url('')}>Inicio</a></li>
+        <li aria-current="page">{record.label}</li>
+      </ol>
+    </nav>
+    <h1>{record.h1}</h1>
+    <p class="answer">{record.intro}</p>
+  </div>
+
+  <div class="wrap generator">
+    <Generator initialType={record.id} />
+  </div>
+
+  <section class="wrap steps" aria-labelledby="paso-a-paso">
+    <h2 id="paso-a-paso">Paso a paso</h2>
+    <ol>
+      {record.steps.map((step) => <li>{step}</li>)}
+    </ol>
+  </section>
+
+  <Faq id="preguntas" title="Preguntas frecuentes" faqs={record.faqs} />
+
+  <section class="wrap others" aria-labelledby="otros-tipos">
+    <h2 id="otros-tipos">Otros tipos de QR</h2>
+    <ul>
+      {
+        others.map((type) => (
+          <li>
+            <a href={url(`${type.slug}/`)}>{type.navLabel}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: var(--space-8);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
+  .crumbs li + li::before {
+    content: '›';
+    margin-right: var(--space-2);
+  }
+
+  .crumbs a {
+    color: var(--fg);
+  }
+
+  h1 {
+    max-width: 22ch;
+  }
+
+  .answer {
+    max-width: 62ch;
+    margin-top: var(--space-6);
+    color: var(--fg-muted);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  .generator {
+    margin-top: var(--space-12);
+  }
+
+  .steps,
+  .others {
+    padding-top: var(--space-16);
+  }
+
+  h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  .steps ol {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 72ch;
+    padding-left: var(--space-6);
+  }
+
+  .steps li::marker {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+  }
+
+  .others ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .others a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+</style>

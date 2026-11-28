@@ -5,6 +5,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
+import { serializeLd } from '../lib/jsonld.ts';
 import { url } from '../lib/paths.ts';
 
 interface Props {
@@ -13,9 +14,17 @@ interface Props {
   path: string;
   ogImage?: string;
   noindex?: boolean;
+  jsonLd?: object[];
 }
 
-const { title, description, path, ogImage = 'og/inicio.png', noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  ogImage = 'og/inicio.png',
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
 
 const canonical = new URL(url(path), Astro.site).href;
 const ogImageUrl = new URL(url(ogImage), Astro.site).href;
@@ -41,6 +50,7 @@ const csp =
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#dfdedb" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    {jsonLd.map((item) => <script type="application/ld+json" set:html={serializeLd(item)} />)}
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>

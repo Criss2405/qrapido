@@ -12,6 +12,8 @@ async function blobFor(store: GeneratorStore, extension: 'png' | 'svg'): Promise
   );
 }
 
+const REVOKE_DELAY_MS = 60_000;
+
 export function fileName(store: GeneratorStore, extension: 'png' | 'svg'): string {
   return `qrapido-${store.type}.${extension}`;
 }
@@ -28,8 +30,9 @@ export async function downloadQr(store: GeneratorStore, extension: 'png' | 'svg'
   document.body.append(link);
   link.click();
   link.remove();
-  // Se libera en el siguiente ciclo para no cortar la descarga en algunos navegadores.
-  setTimeout(() => URL.revokeObjectURL(href), 0);
+  // Liberar el blob de inmediato cancela la descarga cuando el navegador va lento: se deja un
+  // margen amplio antes de revocarlo.
+  setTimeout(() => URL.revokeObjectURL(href), REVOKE_DELAY_MS);
   return name;
 }
 

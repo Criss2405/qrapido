@@ -441,7 +441,7 @@
       "src/pages/index.astro",
       "e2e/type-pages.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T5",

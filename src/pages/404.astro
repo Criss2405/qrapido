@@ -1,0 +1,83 @@
+---
+import { QR_TYPES } from '../data/qr-types.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/paths.ts';
+---
+
+<BaseLayout
+  title="Página no encontrada | QRápido"
+  description="Esa página no existe en QRápido. Vuelve al generador o elige uno de los tipos de código QR disponibles."
+  path="404/"
+  noindex
+>
+  <div class="wrap notfound">
+    <h1>No encontramos esa página</h1>
+    <p class="lead">Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+    <a class="back" href={url('')}>Volver al generador</a>
+    <h2>Tipos de QR</h2>
+    <ul>
+      {
+        QR_TYPES.map((type) => (
+          <li>
+            <a href={url(`${type.slug}/`)}>{type.navLabel}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    padding-block: var(--space-16);
+  }
+
+  .lead {
+    color: var(--fg-muted);
+    font-size: 1.125rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--primary-fg);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    background: var(--primary-hover);
+  }
+
+  h2 {
+    margin-top: var(--space-8);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--fg);
+    text-decoration: none;
+  }
+</style>

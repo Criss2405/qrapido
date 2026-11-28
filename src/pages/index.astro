@@ -6,6 +6,12 @@ import Privacy from '../components/sections/Privacy.astro';
 import Showcase from '../components/sections/Showcase.astro';
 import TypesGrid from '../components/sections/TypesGrid.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { webApplicationLd } from '../lib/jsonld.ts';
+import { url } from '../lib/paths.ts';
+
+const DESCRIPTION =
+  'Crea códigos QR gratis para URL, WiFi, WhatsApp, texto, correo, contacto y ubicación. Personaliza colores y logo, descarga PNG o SVG. Todo en tu navegador.';
+const homeUrl = new URL(url(''), Astro.site).href;
 
 const HOME_FAQS = [
   {
@@ -33,8 +39,9 @@ const HOME_FAQS = [
 
 <BaseLayout
   title="Generador de códigos QR gratis y sin registro | QRápido"
-  description="Crea códigos QR gratis para URL, WiFi, WhatsApp, texto, correo, contacto y ubicación. Personaliza colores y logo, descarga PNG o SVG. Todo en tu navegador."
+  description={DESCRIPTION}
   path=""
+  jsonLd={[webApplicationLd({ name: 'QRápido', url: homeUrl, description: DESCRIPTION })]}
 >
   <Hero />
   <MarqueeRow />
