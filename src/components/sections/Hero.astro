@@ -1,0 +1,161 @@
+---
+import { QR_TYPES } from '../../data/qr-types.ts';
+import { SITE_TAGLINE } from '../../data/site.ts';
+import { url } from '../../lib/paths.ts';
+import Generator from '../generator/Generator.astro';
+---
+
+<section class="hero" aria-labelledby="hero-titulo">
+  <div class="topglow" aria-hidden="true"></div>
+  <div class="wrap intro">
+    <p class="pill enter" style="--i: 0">{SITE_TAGLINE}</p>
+    <h1 id="hero-titulo" class="enter" style="--i: 1">Generador de códigos QR gratis</h1>
+    <p class="lead enter" style="--i: 2">
+      Crea tu código en segundos, personalízalo y descárgalo en PNG o SVG. Todo ocurre en tu
+      navegador.
+    </p>
+    <div class="ctas enter" style="--i: 3">
+      <a class="btn btn-primary" href={url('#generador')}>Crear mi QR</a>
+      <a class="btn btn-secondary" href={url('#tipos')}>Ver tipos de QR</a>
+    </div>
+    <p class="fact enter" style="--i: 4" data-fact>
+      {`${QR_TYPES.length} tipos · PNG y SVG · 0 registros`}
+    </p>
+  </div>
+  <div class="wrap">
+    <div class="frame enter" style="--i: 5">
+      <Generator initialType="url" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: var(--space-12) var(--space-16);
+    overflow: hidden;
+  }
+
+  .topglow {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 640px;
+    background: radial-gradient(
+      ellipse 60% 70% at 50% 0%,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .intro {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .pill {
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  h1 {
+    max-width: 18ch;
+  }
+
+  .lead {
+    max-width: 52ch;
+    color: var(--fg-muted);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  .ctas {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--fg);
+  }
+
+  .fact {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--fg);
+  }
+
+  .frame {
+    position: relative;
+    margin-top: var(--space-12);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-frame);
+  }
+
+  .enter {
+    animation: hero-enter var(--dur-enter) var(--ease-out) both;
+    animation-delay: calc(var(--i) * var(--stagger));
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: var(--space-16) var(--space-24);
+    }
+
+    .ctas {
+      display: flex;
+      justify-content: center;
+      width: auto;
+    }
+  }
+</style>

@@ -354,7 +354,7 @@
       "src/pages/index.astro",
       "e2e/home.spec.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E3-T2",

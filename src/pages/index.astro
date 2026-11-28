@@ -1,5 +1,7 @@
 ---
-import Generator from '../components/generator/Generator.astro';
+import Hero from '../components/sections/Hero.astro';
+import MarqueeRow from '../components/sections/MarqueeRow.astro';
+import TypesGrid from '../components/sections/TypesGrid.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -8,6 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="Crea códigos QR gratis para URL, WiFi, WhatsApp, texto, correo, contacto y ubicación. Personaliza colores y logo, descarga PNG o SVG. Todo en tu navegador."
   path=""
 >
-  <h1>Generador de códigos QR gratis</h1>
-  <Generator initialType="url" />
+  <Hero />
+  <MarqueeRow />
+  <TypesGrid />
 </BaseLayout>

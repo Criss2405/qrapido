@@ -1,0 +1,123 @@
+---
+const ITEMS = ['URL', 'WiFi', 'WhatsApp', 'Texto', 'Correo', 'vCard', 'Ubicación', 'PNG', 'SVG'];
+---
+
+<section class="marquee" aria-label="Formatos disponibles" data-marquee>
+  <div class="viewport">
+    <div class="track" data-marquee-track>
+      <ul class="group">
+        {ITEMS.map((item) => <li>{item}</li>)}
+      </ul>
+      <ul class="group copy" aria-hidden="true">
+        {ITEMS.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="wrap controls">
+    <button type="button" class="pause" aria-pressed="false" data-marquee-toggle>
+      Pausar animación
+    </button>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    padding-block: var(--space-6);
+    border-block: 1px solid var(--border);
+  }
+
+  .viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .viewport:hover .track,
+  .viewport:focus-within .track,
+  .track.is-paused {
+    animation-play-state: paused;
+  }
+
+  .group {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0 var(--space-12) 0 0;
+    list-style: none;
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-4);
+  }
+
+  .pause {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      width: auto;
+      animation: none;
+    }
+
+    .group {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-4) var(--space-8);
+      padding: 0 var(--space-6);
+      white-space: normal;
+    }
+
+    .copy {
+      display: none;
+    }
+
+    .viewport {
+      mask-image: none;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-marquee]')) {
+    const track = root.querySelector<HTMLElement>('[data-marquee-track]');
+    const button = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    if (!track || !button) continue;
+    button.addEventListener('click', () => {
+      const paused = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(paused));
+      button.textContent = paused ? 'Reanudar animación' : 'Pausar animación';
+      track.classList.toggle('is-paused', paused);
+    });
+  }
+</script>
