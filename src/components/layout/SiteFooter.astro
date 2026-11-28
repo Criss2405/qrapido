@@ -1,0 +1,117 @@
+---
+import { AUTHOR_NAME, NAV, SITE_NAME } from '../../data/site.ts';
+
+const [tipos, ...rest] = NAV;
+const tipoLinks = tipos.children ?? [];
+---
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="brand">{SITE_NAME}</p>
+      <p class="muted">Nada sale de tu navegador.</p>
+    </div>
+
+    <nav aria-label="Tipos de QR">
+      <p class="heading">{tipos.label}</p>
+      <ul>
+        {
+          tipoLinks.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label="Más">
+      <p class="heading">Más</p>
+      <ul>
+        {
+          rest.map((item) => (
+            <li>
+              <a href={item.href} rel={item.external ? 'noopener' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap credits">
+    <p>Hecho por {AUTHOR_NAME} · Código abierto con licencia MIT</p>
+    <p>Motor de QR: qr-code-styling (MIT)</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-24);
+    padding-block: var(--space-16) var(--space-8);
+    background: var(--footer-bg);
+    color: var(--footer-fg);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .brand {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .heading {
+    margin-bottom: var(--space-3);
+    color: var(--footer-muted);
+    font-size: 0.875rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--footer-fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  a:focus-visible {
+    outline-color: var(--focus-on-dark);
+  }
+
+  .muted,
+  .credits {
+    color: var(--footer-muted);
+    font-size: 0.875rem;
+  }
+
+  .credits {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--fg-muted);
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+</style>

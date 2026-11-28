@@ -1,22 +1,11 @@
 ---
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
-import '../styles/tokens.css';
-import '../styles/global.css';
-
-const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="es-MX">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>QRápido</title>
-    <link rel="icon" type="image/svg+xml" href={favicon} />
-  </head>
-  <body>
-    <main id="contenido">
-      <h1>Generador de códigos QR gratis</h1>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="Generador de códigos QR gratis y sin registro | QRápido"
+  description="Crea códigos QR gratis para URL, WiFi, WhatsApp, texto, correo, contacto y ubicación. Personaliza colores y logo, descarga PNG o SVG. Todo en tu navegador."
+  path=""
+>
+  <h1>Generador de códigos QR gratis</h1>
+</BaseLayout>

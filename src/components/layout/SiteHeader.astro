@@ -1,0 +1,278 @@
+---
+import { NAV, SITE_NAME } from '../../data/site.ts';
+import { url } from '../../lib/paths.ts';
+
+const [tipos, ...rest] = NAV;
+const tipoLinks = tipos.children ?? [];
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={url('')}>{SITE_NAME}</a>
+
+    <nav class="nav-desktop" aria-label="Principal">
+      <div class="dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-button"
+          aria-expanded="false"
+          aria-controls="menu-tipos"
+          data-dropdown-toggle
+        >
+          {tipos.label}
+        </button>
+        <ul id="menu-tipos" class="dropdown-panel" hidden>
+          {
+            tipoLinks.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        rest.map((item) => (
+          <a
+            class="nav-link"
+            href={item.href}
+            rel={item.external ? 'noopener' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="nav-button menu-toggle"
+      aria-expanded="false"
+      aria-controls="menu-movil"
+      data-menu-open
+    >
+      Menú
+    </button>
+  </div>
+
+  <div id="menu-movil" class="mobile-panel" hidden>
+    <div class="wrap mobile-inner">
+      <div class="mobile-top">
+        <a class="brand" href={url('')}>{SITE_NAME}</a>
+        <button type="button" class="nav-button" data-menu-close>Cerrar</button>
+      </div>
+      <nav aria-label="Menú">
+        <p class="mobile-heading">{tipos.label}</p>
+        <ul class="mobile-list">
+          {
+            tipoLinks.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="mobile-list">
+          {
+            rest.map((item) => (
+              <li>
+                <a href={item.href} rel={item.external ? 'noopener' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--space-16);
+  }
+
+  .brand {
+    color: var(--fg);
+    font-weight: 500;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .nav-button,
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-button:hover,
+  .nav-link:hover,
+  .nav-button[aria-expanded='true'] {
+    background: var(--surface);
+  }
+
+  .nav-desktop {
+    display: none;
+  }
+
+  .dropdown {
+    position: relative;
+  }
+
+  .dropdown-panel {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    min-width: 260px;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .dropdown-panel a,
+  .mobile-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-input);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .dropdown-panel a:hover {
+    background: var(--background);
+  }
+
+  .mobile-panel {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    background: var(--background);
+  }
+
+  .mobile-panel[hidden] {
+    display: none;
+  }
+
+  .mobile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--space-16);
+  }
+
+  .mobile-heading {
+    margin-top: var(--space-4);
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
+  .mobile-list {
+    margin: var(--space-2) 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-list li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-list a {
+    padding: 0;
+    font-size: 1.125rem;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .menu-toggle,
+    .mobile-panel {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const dropdown = document.querySelector<HTMLElement>('[data-dropdown]');
+  const toggle = dropdown?.querySelector<HTMLButtonElement>('[data-dropdown-toggle]');
+  const panel = toggle ? document.getElementById(toggle.getAttribute('aria-controls') ?? '') : null;
+
+  if (dropdown && toggle && panel) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !dropdown.contains(event.target)) setOpen(false);
+    });
+  }
+
+  const openButton = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const mobilePanel = openButton
+    ? document.getElementById(openButton.getAttribute('aria-controls') ?? '')
+    : null;
+  const closeButton = mobilePanel?.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  if (openButton && mobilePanel && closeButton) {
+    const setMenu = (open: boolean) => {
+      openButton.setAttribute('aria-expanded', String(open));
+      mobilePanel.hidden = !open;
+      if (open) closeButton.focus();
+      else openButton.focus();
+    };
+
+    openButton.addEventListener('click', () => setMenu(true));
+    closeButton.addEventListener('click', () => setMenu(false));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && openButton.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+      }
+    });
+  }
+</script>
