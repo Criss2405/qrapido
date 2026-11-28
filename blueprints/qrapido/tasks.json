@@ -141,7 +141,7 @@
       "src/lib/payloads/vcard.ts",
       "src/lib/payloads/structured.test.ts"
     ],
-    "status": "pending"
+    "status": "done"
   },
   {
     "id": "E1-T6",
