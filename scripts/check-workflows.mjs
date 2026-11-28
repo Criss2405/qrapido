@@ -23,7 +23,10 @@ const ALLOWED_ACTIONS = new Set([
   'actions/deploy-pages@v5',
 ]);
 
-for (const [name, text] of [['ci.yml', ci], ['deploy.yml', deploy]]) {
+for (const [name, text] of [
+  ['ci.yml', ci],
+  ['deploy.yml', deploy],
+]) {
   if (text.includes('\t')) {
     failures.push(`${name}: contiene tabuladores; YAML solo admite espacios`);
   }
@@ -47,7 +50,10 @@ const deployRequired = [
   [/^\s*pages: write\s*$/m, 'permiso pages: write'],
   [/^\s*id-token: write\s*$/m, 'permiso id-token: write'],
   [/^\s*id: pages\s*$/m, 'paso configure-pages con id: pages'],
-  [/SITE_URL: \$\{\{ steps\.pages\.outputs\.origin \}\}/, 'SITE_URL desde steps.pages.outputs.origin'],
+  [
+    /SITE_URL: \$\{\{ steps\.pages\.outputs\.origin \}\}/,
+    'SITE_URL desde steps.pages.outputs.origin',
+  ],
   [
     /BASE_PATH: \$\{\{ steps\.pages\.outputs\.base_path \}\}/,
     'BASE_PATH desde steps.pages.outputs.base_path',

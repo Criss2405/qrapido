@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>QRápido</title>
+  <path fill="#26251e" fill-rule="evenodd" d="M2 2h11v11H2zM5 5v5h5V5z" />
+  <path fill="#26251e" fill-rule="evenodd" d="M19 2h11v11H19zM22 5v5h5V5z" />
+  <path fill="#26251e" fill-rule="evenodd" d="M2 19h11v11H2zM5 22v5h5v-5z" />
+  <rect x="19" y="19" width="11" height="11" rx="2" fill="#2456d6" />
+</svg>

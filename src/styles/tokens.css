@@ -1,0 +1,70 @@
+/* Tokens de diseño de QRápido ("Stone and blueprint").
+   Único archivo con valores literales: el resto usa var(--…). */
+:root {
+  /* Colores */
+  --primary: #2456d6;
+  --primary-hover: #1c47b8;
+  --primary-fg: #ffffff;
+  --background: #dfdedb;
+  --surface: #d3d2ce;
+  --canvas: #ffffff;
+  --border: #c4c3be;
+  --border-strong: #6b6a64;
+  --fg: #26251e;
+  --fg-muted: #57564e;
+  --destructive: #b42318;
+  --warning: #b54708;
+  --success: #067647;
+  --focus: #2456d6;
+  --focus-on-dark: #8fb0ff;
+  --footer-bg: #26251e;
+  --footer-fg: #dfdedb;
+  --footer-muted: #a8a7a0;
+
+  /* Tipografía */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Espaciado (base 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* Radios */
+  --radius-card: 10px;
+  --radius-input: 8px;
+  --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-frame: 0 1px 0 rgba(38, 37, 30, 0.06), 0 24px 64px -24px rgba(38, 37, 30, 0.28);
+  --shadow-lift: 0 8px 24px -12px rgba(38, 37, 30, 0.3);
+
+  /* Márgenes laterales */
+  --gutter: 24px;
+
+  /* Movimiento */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-enter: 500ms;
+  --stagger: 60ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 80px;
+  }
+}
