@@ -1,0 +1,99 @@
+---
+import { url } from '../../lib/paths.ts';
+
+const payload = new URL(url(''), Astro.site).href;
+const SAMPLES = ['Puntos redondeados en azul', 'Degradado lineal', 'Esquinas suaves', 'Clásico'];
+---
+
+<section class="showcase" aria-labelledby="muestras-titulo">
+  <div class="wrap">
+    <h2 id="muestras-titulo">Personalízalo</h2>
+    <ul class="grid">
+      {
+        SAMPLES.map((caption, index) => (
+          <li class="card">
+            <div class="qr" data-testid="showcase-qr" data-payload={payload} data-sample={index} />
+            <p>{caption}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    padding-block: var(--space-16);
+  }
+
+  h2 {
+    margin-bottom: var(--space-8);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .qr {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: var(--space-3);
+    border-radius: var(--radius-input);
+    background: var(--canvas);
+  }
+
+  .qr :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .card p {
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 1024px) {
+    .showcase {
+      padding-block: var(--space-24);
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+</style>
+
+<script>
+  import { createPreview } from '../../lib/qr-renderer.ts';
+  import { DEFAULT_STYLE, type StyleOptions } from '../../lib/style-options.ts';
+
+  // Todas sobre fondo blanco: contraste ≥ 6.22:1.
+  const VARIANTS: Partial<StyleOptions>[] = [
+    { dotsType: 'rounded', dotsColor: '#2456d6' },
+    { dotsGradient: { type: 'linear', rotation: 45, from: '#2456d6', to: '#26251e' } },
+    { dotsType: 'extra-rounded', cornersSquareType: 'extra-rounded', cornersDotType: 'dot' },
+    { dotsType: 'classy' },
+  ];
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-testid="showcase-qr"]')) {
+    const variant = VARIANTS[Number(box.dataset.sample)] ?? {};
+    const data = box.dataset.payload;
+    if (!data) continue;
+    createPreview(box, { data, style: { ...DEFAULT_STYLE, ...variant }, size: 240 });
+  }
+</script>

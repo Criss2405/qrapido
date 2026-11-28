@@ -1,0 +1,119 @@
+---
+const STEPS = ['Escribes tus datos', 'Tu navegador genera el código', 'PNG / SVG'];
+---
+
+<section id="privacidad" class="privacy" aria-labelledby="privacidad-titulo">
+  <div class="wrap">
+    <h2 id="privacidad-titulo">Privado por diseño</h2>
+    <ol class="flow">
+      {
+        STEPS.map((step, index) => (
+          <li>
+            <span class="index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {step}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="note">
+      <span class="server" aria-hidden="true">Servidor</span>
+      <p>Sin servidor: nada se envía ni se guarda.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .privacy {
+    padding-block: var(--space-16);
+  }
+
+  h2 {
+    margin-bottom: var(--space-8);
+  }
+
+  .flow {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .flow li:last-child {
+    background: var(--canvas);
+    font-family: var(--font-mono);
+  }
+
+  .flow li:not(:last-child)::after {
+    content: '↓';
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--space-8));
+    transform: translate(-50%, 15%);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+  }
+
+  .index {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .server {
+    padding: var(--space-2) var(--space-4);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-decoration: line-through;
+  }
+
+  .note p {
+    font-weight: 500;
+  }
+
+  @media (min-width: 768px) {
+    .flow {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .flow li:not(:last-child)::after {
+      content: '→';
+      left: auto;
+      right: calc(-1 * var(--space-8));
+      top: 50%;
+      bottom: auto;
+      transform: translate(-25%, -50%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .privacy {
+      padding-block: var(--space-24);
+    }
+  }
+</style>

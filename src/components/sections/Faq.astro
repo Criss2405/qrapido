@@ -1,0 +1,86 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  faqs: { q: string; a: string }[];
+}
+
+const { id, title, faqs } = Astro.props;
+---
+
+<section id={id} class="faq" aria-labelledby={`${id}-titulo`}>
+  <div class="wrap">
+    <h2 id={`${id}-titulo`}>{title}</h2>
+    <div class="list">
+      {
+        faqs.map((faq) => (
+          <details>
+            <summary>{faq.q}</summary>
+            <p>{faq.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: var(--space-16);
+  }
+
+  h2 {
+    margin-bottom: var(--space-8);
+  }
+
+  .list {
+    max-width: 72ch;
+    border-top: 1px solid var(--border);
+  }
+
+  details {
+    border-bottom: 1px solid var(--border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--space-16);
+    padding-block: var(--space-3);
+    font-size: 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    flex-shrink: 0;
+    color: var(--fg-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  details p {
+    max-width: 62ch;
+    padding-bottom: var(--space-6);
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .faq {
+      padding-block: var(--space-24);
+    }
+  }
+</style>

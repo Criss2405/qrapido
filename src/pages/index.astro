@@ -1,8 +1,34 @@
 ---
+import Faq from '../components/sections/Faq.astro';
 import Hero from '../components/sections/Hero.astro';
 import MarqueeRow from '../components/sections/MarqueeRow.astro';
+import Privacy from '../components/sections/Privacy.astro';
+import Showcase from '../components/sections/Showcase.astro';
 import TypesGrid from '../components/sections/TypesGrid.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const HOME_FAQS = [
+  {
+    q: '¿Es gratis de verdad?',
+    a: 'Sí. QRápido no tiene planes de pago, no pide registro y no muestra anuncios. Es un proyecto de código abierto con licencia MIT.',
+  },
+  {
+    q: '¿Los códigos caducan?',
+    a: 'No. Son códigos estáticos: el contenido va dentro del propio código y no pasa por ningún servidor de redirección. Funcionan mientras exista lo que apuntan, como tu página web o tu red WiFi.',
+  },
+  {
+    q: '¿Mis datos se envían a algún servidor?',
+    a: 'No. El código se genera en tu navegador y lo que escribes no se envía ni se guarda. Al cerrar la página, todo desaparece.',
+  },
+  {
+    q: '¿Puedo poner mi logo?',
+    a: 'Sí. En "Personalizar diseño" puedes subir un PNG, JPG o SVG de hasta 1 MB. La corrección de errores sube sola a H para que el código se siga leyendo.',
+  },
+  {
+    q: '¿Qué descargo, PNG o SVG?',
+    a: 'PNG si lo vas a compartir en pantalla o imprimir a un tamaño fijo; puedes elegir 512, 1024 o 2048 px. SVG es vectorial y escala sin perder nitidez, ideal para imprenta y diseño.',
+  },
+];
 ---
 
 <BaseLayout
@@ -13,4 +39,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <Hero />
   <MarqueeRow />
   <TypesGrid />
+  <Privacy />
+  <Showcase />
+  <Faq id="preguntas" title="Preguntas frecuentes" faqs={HOME_FAQS} />
+  <div class="wrap">
+    <p class="close-word">QRápido</p>
+  </div>
 </BaseLayout>
+
+<style>
+  .close-word {
+    padding-top: var(--space-12);
+    font-size: clamp(4rem, 18vw, 16rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    text-align: center;
+  }
+</style>

@@ -43,7 +43,7 @@ test('Descargar PNG guarda qrapido-url.png de 1024 px', async ({ page }, testInf
 
 test('el PNG respeta el tamaño de exportación elegido', async ({ page }, testInfo) => {
   await fillUrl(page);
-  await page.getByText('Personalizar diseño').click();
+  await page.locator('[data-customize] > summary').click();
   await page.getByLabel('Tamaño de exportación', { exact: true }).selectOption('512');
   const { bytes } = await download(page, testInfo, 'Descargar PNG');
   expect(bytes.subarray(0, 8).equals(PNG_SIGNATURE)).toBe(true);
@@ -98,7 +98,7 @@ test('con un payload inválido los tres botones quedan deshabilitados', async ({
 test('un texto demasiado largo deshabilita las descargas y explica por qué', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('radio', { name: 'Texto' }).check();
-  await page.getByText('Personalizar diseño').click();
+  await page.locator('[data-customize] > summary').click();
   await page.getByLabel('Corrección de errores', { exact: true }).selectOption('H');
   await page.locator('#f-texto-texto').fill('a'.repeat(1300));
   await expect(page.getByTestId('scan-findings')).toContainText(

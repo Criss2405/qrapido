@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Dirección web', { exact: true }).fill('ejemplo.com');
   await expect(page.getByTestId('qr-preview').locator('svg')).toBeVisible({ timeout: 5000 });
-  await page.getByText('Personalizar diseño').click();
+  await page.locator('[data-customize] > summary').click();
 });
 
 test.afterEach(() => {

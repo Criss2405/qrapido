@@ -77,3 +77,49 @@ test.describe('movimiento reducido', () => {
     expect(opacities.every((value) => value === '1')).toBe(true);
   });
 });
+
+test('Privado por diseño muestra el flujo de 3 pasos y la nota sin servidor', async ({ page }) => {
+  await page.goto('./');
+  const section = page.locator('#privacidad');
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Privado por diseño');
+  const steps = section.locator('ol > li');
+  await expect(steps).toHaveCount(3);
+  await expect(steps.last()).toContainText('PNG / SVG');
+  await expect(section.getByText('Sin servidor', { exact: false })).toBeVisible();
+});
+
+test('las muestras dibujan 4 códigos con la URL del inicio', async ({ page }) => {
+  await page.goto('./');
+  const samples = page.getByTestId('showcase-qr');
+  await expect(samples).toHaveCount(4);
+  for (let index = 0; index < 4; index += 1) {
+    const sample = samples.nth(index);
+    await expect(sample).toHaveAttribute('data-payload', 'http://localhost:4321/qrapido/');
+    await expect(sample.locator('svg')).toHaveCount(1, { timeout: 5000 });
+  }
+});
+
+test('las preguntas frecuentes se abren al activarlas', async ({ page }) => {
+  await page.goto('./');
+  const details = page.locator('#preguntas details');
+  const count = await details.count();
+  expect(count).toBeGreaterThanOrEqual(3);
+  expect(count).toBeLessThanOrEqual(5);
+
+  const first = details.first();
+  await expect(first).not.toHaveAttribute('open', '');
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
+});
+
+test.describe('palabra de cierre a 1440 px', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('QRápido mide al menos 96 px', async ({ page }) => {
+    await page.goto('./');
+    const word = page.locator('.close-word');
+    await expect(word).toHaveText('QRápido');
+    const size = await word.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThanOrEqual(96);
+  });
+});
